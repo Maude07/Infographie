@@ -1,11 +1,15 @@
 #include "presentation/rayTracer.h"
 #include "domain/shapes/3d/scenePrimitiveSphere.h"
 #include "domain/shapes/3d/scenePrimitiveCube.h"
+#include "domain/shapes/3d/scenePrimitiveCylinder.h"
+#include "domain/shapes/3d/scenePrimitiveCone.h"
 #include "domain/lighting/materialLibrary.h"
 
 namespace {
     constexpr int shapeSphere = 0;
     constexpr int shapeBox = 1;
+    constexpr int shapeCylinder = 2;
+    constexpr int shapeCone = 3;
 
     constexpr float floorMargin = 2.0f;
 }
@@ -27,6 +31,10 @@ void RayTracer::draw(const Scene & scene, const SceneCamera & camera, const ofRe
         shader.setUniform2f("viewportSize", viewport.width, viewport.height);
         shader.setUniform1i("shadowsEnabled", options.shadows ? 1 : 0);
         shader.setUniform1i("floorEnabled", options.floor ? 1 : 0);
+        shader.setUniform1i("reflectionsEnabled", options.reflections ? 1 : 0);
+        shader.setUniform1i("maxBounces", options.maxBounces);
+        shader.setUniform1f("objectReflectivity", options.objectReflectivity);
+        shader.setUniform1f("floorReflectivity", options.floorReflectivity);
         shader.setUniform1f("floorY", uploadObjects(scene));
         uploadLights(scene.lighting);
 
@@ -60,15 +68,17 @@ float RayTracer::uploadObjects(const Scene & scene) {
         if (dynamic_cast<const ScenePrimitiveSphere *>(primitive)) {
             types.push_back(shapeSphere);
             bottom = primitive->getCenter3d().y + side * 0.5f;
-        } else if (dynamic_cast<const ScenePrimitiveCube *>(primitive)) {
-            types.push_back(shapeBox);
+        } else {
+            if (dynamic_cast<const ScenePrimitiveCube *>(primitive)) types.push_back(shapeBox);
+            else if (dynamic_cast<const ScenePrimitiveCylinder *>(primitive)) types.push_back(shapeCylinder);
+            else if (dynamic_cast<const ScenePrimitiveCone *>(primitive)) types.push_back(shapeCone);
+            else continue;
+
             bottom = -numeric_limits<float>::max();
             for (float x : { -0.5f, 0.5f })
                 for (float y : { -0.5f, 0.5f })
                     for (float z : { -0.5f, 0.5f })
                         bottom = max(bottom, (localToWorld * glm::vec4(x, y, z, 1.0f)).y);
-        } else {
-            continue;
         }
 
         const ofFloatColor color = materialLibrary::isCustom(primitive->materialIndex)

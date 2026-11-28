@@ -222,6 +222,10 @@ private:
 	ofParameter<bool> rayTracingEnabled;
 	ofParameter<bool> rayTracingShadows;
 	ofParameter<bool> rayTracingFloor;
+	ofParameter<bool> rayTracingReflections;
+	ofParameter<int> rayTracingBounces;
+	ofParameter<float> rayTracingObjectReflectivity;
+	ofParameter<float> rayTracingFloorReflectivity;
 	
 	SdfRenderer sdfRenderer;
 	ofxGuiGroup groupSdf;
