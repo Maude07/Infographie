@@ -7,6 +7,10 @@
 struct RayTracingOptions {
     bool shadows = true;
     bool floor = true;
+    bool reflections = true;
+    int maxBounces = 3;
+    float objectReflectivity = 0.3f;
+    float floorReflectivity = 0.25f;
 };
 
 class RayTracer {

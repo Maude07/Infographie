@@ -31,6 +31,10 @@ void RayTracer::draw(const Scene & scene, const SceneCamera & camera, const ofRe
         shader.setUniform2f("viewportSize", viewport.width, viewport.height);
         shader.setUniform1i("shadowsEnabled", options.shadows ? 1 : 0);
         shader.setUniform1i("floorEnabled", options.floor ? 1 : 0);
+        shader.setUniform1i("reflectionsEnabled", options.reflections ? 1 : 0);
+        shader.setUniform1i("maxBounces", options.maxBounces);
+        shader.setUniform1f("objectReflectivity", options.objectReflectivity);
+        shader.setUniform1f("floorReflectivity", options.floorReflectivity);
         shader.setUniform1f("floorY", uploadObjects(scene));
         uploadLights(scene.lighting);
 

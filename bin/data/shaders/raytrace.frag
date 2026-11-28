@@ -28,6 +28,13 @@ uniform int floorEnabled;
 uniform float floorY;
 uniform int shadowsEnabled;
 
+const int MAX_BOUNCES = 5;
+const float MIN_WEIGHT = 0.01;
+uniform int reflectionsEnabled;
+uniform int maxBounces;
+uniform float objectReflectivity;
+uniform float floorReflectivity;
+
 uniform int lightCount;
 uniform int lightType[MAX_LIGHTS];
 uniform vec3 lightPosition[MAX_LIGHTS];
@@ -229,6 +236,11 @@ vec3 shade(vec3 p, vec3 n, vec3 viewDirection, vec3 albedo) {
     return min(color, vec3(1.0));
 }
 
+vec3 backgroundColor(vec3 rd) {
+    float up = clamp(-rd.y * 0.5 + 0.5, 0.0, 1.0);
+    return mix(vec3(0.35, 0.35, 0.40), vec3(0.65, 0.75, 0.90), up);
+}
+
 void main() {
     vec2 ndc = gl_FragCoord.xy / viewportSize * 2.0 - 1.0;
     vec4 nearPoint = inverseViewProjection * vec4(ndc, -1.0, 1.0);
@@ -236,15 +248,39 @@ void main() {
     vec3 ro = nearPoint.xyz / nearPoint.w;
     vec3 rd = normalize(farPoint.xyz /farPoint.w - ro);
 
-    Hit hit = traceScene(ro, rd, NO_HIT);
-    if (hit.id == NO_OBJECT) discard;
+    vec3 color = vec3(0.0);
+    float weight = 1.0;
+    int bounces = reflectionsEnabled == 1 ? maxBounces : 0;
 
-    vec3 p = ro + rd * hit.t;
-    vec3 n = dot(hit.normal, rd) > 0.0 ? -hit.normal : hit.normal;
+    for (int bounce = 0; bounce <= MAX_BOUNCES; ++bounce) {
+        Hit hit = traceScene(ro, rd, NO_HIT);
+        if (hit.id == NO_OBJECT) {
+            if (bounce == 0) discard;
+            color += weight * backgroundColor(rd);
+            break;
+        }
 
-    vec3 albedo;
-    if (hit.id == FLOOR) albedo = floorColor(p);
-    else albedo = objectColor[hit.id];
+        vec3 p = ro + rd * hit.t;
+        vec3 n = dot(hit.normal, rd) > 0.0 ? -hit.normal : hit.normal;
 
-    outputColor = vec4(shade(p, n, -rd, albedo), 1.0);
+        vec3 albedo;
+        float reflectivity;
+        if (hit.id == FLOOR) {
+            albedo = floorColor(p);
+            reflectivity = floorReflectivity;
+        } else {
+            albedo = objectColor[hit.id];
+            reflectivity = objectReflectivity;
+        }
+        if (bounce >= bounces) reflectivity = 0.0;
+
+        color += weight * (1.0 - reflectivity) * shade(p, n, -rd, albedo);
+        weight *= reflectivity;
+        if (weight < MIN_WEIGHT) break;
+
+        ro = p + n * SURFACE_OFFSET;
+        rd = reflect(rd, n);
+    }
+
+    outputColor = vec4(min(color, vec3(1.0)), 1.0);
 }
