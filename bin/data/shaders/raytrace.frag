@@ -4,6 +4,8 @@ const int MAX_OBJECTS = 16;
 const int MAX_LIGHTS = 8;
 const int SHAPE_SPHERE = 0;
 const int SHAPE_BOX = 1;
+const int SHAPE_CYLINDER = 2;
+const int SHAPE_CONE = 3;
 const int LIGHT_AMBIENT = 0;
 const int LIGHT_DIRECTIONAL = 1;
 const int LIGHT_POINT = 2;
@@ -73,8 +75,70 @@ float intersectBox(vec3 ro, vec3 rd, out vec3 normal) {
     vec3 p = abs(ro + rd * t);
     vec3 s = sign(ro + rd * t);
     if (p.x > p.y && p.x > p.z) normal = vec3(s.x, 0.0, 0.0);
-    else if (p.y > p.z)         normal = vec3(0.0, s.y, 0.0);
-    else                        normal = vec3(0.0, 0.0, s.z);
+    else if (p.y > p.z) normal = vec3(0.0, s.y, 0.0);
+    else normal = vec3(0.0, 0.0, s.z);
+    return t;
+}
+
+float intersectSide(vec3 ro, vec3 rd, float a, float b, float c) {
+    if (abs(a) < 1e-8) {
+        if (abs(b) < 1e-8) return NO_HIT;
+        float t = -c / (2.0 * b);
+        return (t > 0.0 && abs(ro.y + rd.y * t) <= 0.5) ? t : NO_HIT;
+    }
+    float discriminant = b * b - a * c;
+    if (discriminant < 0.0) return NO_HIT;
+
+    float root = sqrt(discriminant);
+    float t0 = (-b - root) / a;
+    float t1 = (-b + root) / a;
+    if (t0 > t1) { float tmp = t0; t0 = t1; t1 = tmp; }
+    if (t0 > 0.0 && abs(ro.y + rd.y * t0) <= 0.5) return t0;
+    if (t1 > 0.0 && abs(ro.y + rd.y * t1) <= 0.5) return t1;
+    return NO_HIT;
+}
+
+float intersectCap(vec3 ro, vec3 rd, float capY, float radius) {
+    if (abs(rd.y) < 1e-8) return NO_HIT;
+    float t = (capY - ro.y) / rd.y;
+    if (t <= 0.0) return NO_HIT;
+    vec2 p = ro.xz + rd.xz * t;
+    return dot(p, p) <= radius * radius ? t : NO_HIT;
+}
+
+float intersectCylinder(vec3 ro, vec3 rd, out vec3 normal) {
+    normal = vec3(0.0);
+    float a = dot(rd.xz, rd.xz);
+    float b = dot(ro.xz, rd.xz);
+    float c = dot(ro.xz, ro.xz) - 0.25;
+
+    float t = intersectSide(ro, rd, a, b, c);
+    if (t < NO_HIT) {
+        vec3 p = ro + rd * t;
+        normal = vec3(p.x, 0.0, p.z);
+    }
+    float tTop = intersectCap(ro, rd, 0.5, 0.5);
+    if (tTop < t) { t = tTop; normal = vec3(0.0, 1.0, 0.0); }
+    float tBottom = intersectCap(ro, rd, -0.5, 0.5);
+    if (tBottom < t) { t = tBottom; normal = vec3(0.0, -1.0, 0.0); }
+    return t;
+}
+
+float intersectCone(vec3 ro, vec3 rd, out vec3 normal) {
+    const float k2 = 0.25;
+    normal = vec3(0.0);
+    float w = 0.5 - ro.y;
+    float a = dot(rd.xz, rd.xz) - k2 * rd.y * rd.y;
+    float b = dot(ro.xz, rd.xz) + k2 * w * rd.y;
+    float c = dot(ro.xz, ro.xz) - k2 * w * w;
+
+    float t = intersectSide(ro, rd, a, b, c);
+    if (t < NO_HIT) {
+        vec3 p = ro + rd * t;
+        normal = vec3(p.x, k2 * (0.5 - p.y), p.z);
+    }
+    float tBase = intersectCap(ro, rd, -0.5, 0.5);
+    if (tBase < t) { t = tBase; normal = vec3(0.0, -1.0, 0.0); }
     return t;
 }
 
@@ -91,9 +155,11 @@ Hit traceScene(vec3 ro, vec3 rd, float maxT) {
         vec3 localDirection = mat3(objectWorldToLocal[i]) * rd;
 
         vec3 localNormal;
-        float t = objectType[i] == SHAPE_SPHERE
-            ? intersectSphere(localOrigin, localDirection, localNormal)
-            : intersectBox(localOrigin, localDirection, localNormal);
+        float t;
+        if (objectType[i] == SHAPE_SPHERE)        t = intersectSphere(localOrigin, localDirection, localNormal);
+        else if (objectType[i] == SHAPE_BOX)      t = intersectBox(localOrigin, localDirection, localNormal);
+        else if (objectType[i] == SHAPE_CYLINDER) t = intersectCylinder(localOrigin, localDirection, localNormal);
+        else                                      t = intersectCone(localOrigin, localDirection, localNormal);
 
         if (t < hit.t) {
             hit.t = t;
