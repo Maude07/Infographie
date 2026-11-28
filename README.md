@@ -44,6 +44,17 @@ Points can only be moved
 
 The **inspector** on the right side of the window (like in Unity) shows the selected object's name, position, rotation and size, and you can type exact values there. It is hidden with the rest of the interface (`u`).
 
+## Ray tracing — refraction (9.3)
+
+Enable **lancer de rayons → activer** and **refraction** in the left panel. Place at least two 3D primitives and assign refractive materials in the inspector:
+
+| Material | Effect (IOR) |
+|---|---|
+| **verre** | Glass (1.5) |
+| **eau** | Water (1.33) |
+
+Rays use Snell’s law (algorithm 9.3 / `refract`) at entry and exit through the same solid (air -> medium -> air). Schlick Fresnel adds edge highlights. **rebonds max** ≥ 4; best results on **spheres and cubes**.
+
 ## Normal map (Relief) (Doesn't work with Cel-Shading) 
 To test it out: 
 - Create one or multiple 3d primitives

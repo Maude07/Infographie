@@ -32,6 +32,7 @@ void RayTracer::draw(const Scene & scene, const SceneCamera & camera, const ofRe
         shader.setUniform1i("shadowsEnabled", options.shadows ? 1 : 0);
         shader.setUniform1i("floorEnabled", options.floor ? 1 : 0);
         shader.setUniform1i("reflectionsEnabled", options.reflections ? 1 : 0);
+        shader.setUniform1i("refractionsEnabled", options.refractions ? 1 : 0);
         shader.setUniform1i("maxBounces", options.maxBounces);
         shader.setUniform1f("objectReflectivity", options.objectReflectivity);
         shader.setUniform1f("floorReflectivity", options.floorReflectivity);
@@ -52,6 +53,7 @@ float RayTracer::uploadObjects(const Scene & scene) {
     vector<int> types;
     vector<glm::mat4> worldToLocal;
     vector<glm::vec3> colors;
+    vector<float> ior;
     float lowestPoint = 0.0f;
 
     for (const auto & object : scene.getObjects()) {
@@ -87,6 +89,7 @@ float RayTracer::uploadObjects(const Scene & scene) {
 
         worldToLocal.push_back(glm::inverse(localToWorld));
         colors.push_back(glm::vec3(color.r, color.g, color.b));
+        ior.push_back(materialLibrary::refractiveIndex(primitive->materialIndex));
         lowestPoint = types.size() == 1 ? bottom : max(lowestPoint, bottom);
     }
     
@@ -96,6 +99,7 @@ float RayTracer::uploadObjects(const Scene & scene) {
         shader.setUniform1iv("objectType", types.data(), count);
         shader.setUniformMatrix4f("objectWorldToLocal", worldToLocal[0], count);
         shader.setUniform3fv("objectColor", &colors[0].x, count);
+        shader.setUniform1fv("objectIOR", ior.data(), count);
     }
     return lowestPoint + floorMargin;
 }
