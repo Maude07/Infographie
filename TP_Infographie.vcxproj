@@ -265,7 +265,7 @@
     <ClCompile Include="src\presentation\bezierStrokeTool.cpp" />
     <ClCompile Include="src\presentation\catmullRomTool.cpp" />
     <ClCompile Include="src\presentation\rayTracer.cpp" />
-    <ClCompile Include="src\presentation\sdfRenderer.h" />
+    <ClCompile Include="src\presentation\sdfRenderer.cpp" />
     <ClCompile Include="src\presentation\cursorRenderer.cpp" />
     <ClCompile Include="src\presentation\renderer.cpp" />
     <ClCompile Include="src\presentation\celShading.cpp" />
