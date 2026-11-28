@@ -44,6 +44,12 @@ Points can only be moved
 
 The **inspector** on the right side of the window (like in Unity) shows the selected object's name, position, rotation and size, and you can type exact values there. It is hidden with the rest of the interface (`u`).
 
+## Normal map (Relief)
+To test it out: 
+- Create one or multiple 3d primitives
+- Apply "relief" effect on the left sidebar
+- Test different tiling options
+
 ## Parametric curve (Catmull-Rom)
 
 Press `k`, then left-click to place control points. The curve passes through every point
