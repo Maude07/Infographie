@@ -346,7 +346,10 @@ void main() {
             albedo = objectColor[hit.id];
             reflectivity = objectReflectivity;
         }
-        if (materialIor > 0.0) {
+        if (reflectionsEnabled == 0) {
+            reflectivity = 0.0;
+        }
+        if (materialIor > 0.0 && refractionsEnabled == 1) {
             reflectivity = 0.0;
         }
         if (bounce >= bounces) {
