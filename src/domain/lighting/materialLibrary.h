@@ -27,7 +27,9 @@ namespace materialLibrary {
 			{ "rubis", { 0.1745f, 0.01175f, 0.01175f }, { 0.61424f, 0.04136f, 0.04136f }, { 0.727811f, 0.626959f, 0.626959f }, { 0.0f, 0.0f, 0.0f }, 76.8f },
 			{ "caoutchouc noir", { 0.03f, 0.03f, 0.03f }, { 0.06f, 0.06f, 0.06f }, { 0.12f, 0.12f, 0.12f }, { 0.0f, 0.0f, 0.0f }, 6.0f },
 			{ "plastique blanc", { 0.45f, 0.45f, 0.45f }, { 0.92f, 0.92f, 0.92f }, { 0.45f, 0.45f, 0.45f }, { 0.12f, 0.12f, 0.12f }, 40.0f },
-			{ "neon", { 0.0f, 0.0f, 0.0f }, { 0.1f, 0.1f, 0.1f }, { 0.2f, 0.2f, 0.2f }, { 0.1f, 0.9f, 1.0f }, 8.0f }
+			{ "neon", { 0.0f, 0.0f, 0.0f }, { 0.1f, 0.1f, 0.1f }, { 0.2f, 0.2f, 0.2f }, { 0.1f, 0.9f, 1.0f }, 8.0f },
+			{ "verre", { 0.04f, 0.05f, 0.06f }, { 0.85f, 0.92f, 0.95f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 96.0f },
+			{ "eau", { 0.05f, 0.12f, 0.16f }, { 0.55f, 0.82f, 0.95f }, { 0.85f, 0.95f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 80.0f }
 		};
 		return list;
 	}
@@ -47,6 +49,21 @@ namespace materialLibrary {
 
 	inline bool isCustom(int index) {
 		return enabled() && index > defaultIndex && index < count();
+	}
+
+	// Index of refraction for ray-traced refraction; 0 = opaque in the ray tracer.
+	inline float refractiveIndex(int index) {
+		if (!isCustom(index)) {
+			return 0.0f;
+		}
+		const std::string & name = get(index).name;
+		if (name == "verre") {
+			return 1.5f;
+		}
+		if (name == "eau") {
+			return 1.33f;
+		}
+		return 0.0f;
 	}
 
 	inline void apply(ofMaterial & material, const MaterialPreset & preset) {

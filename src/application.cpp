@@ -622,6 +622,7 @@ void Application::draw() {
 		options.shadows = rayTracingShadows;
 		options.floor = rayTracingFloor;
 		options.reflections = rayTracingReflections;
+		options.refractions = rayTracingRefractions;
 		options.maxBounces = rayTracingBounces;
 		options.objectReflectivity = rayTracingObjectReflectivity;
 		options.floorReflectivity = rayTracingFloorReflectivity;
@@ -2087,7 +2088,8 @@ void Application::setupRayTracingGui() {
 	groupRayTracing.add(rayTracingShadows.set("ombres portees", true));
 	groupRayTracing.add(rayTracingFloor.set("sol", true));
 	groupRayTracing.add(rayTracingReflections.set("reflexion", true));
-	groupRayTracing.add(rayTracingBounces.set("rebonds max", 3, 1, 5));
+	groupRayTracing.add(rayTracingRefractions.set("refraction", true));
+	groupRayTracing.add(rayTracingBounces.set("rebonds max", 4, 1, 5));
 	groupRayTracing.add(rayTracingObjectReflectivity.set("reflectivite objets", 0.3f, 0.0f, 1.0f));
 	groupRayTracing.add(rayTracingFloorReflectivity.set("reflectivite sol", 0.25f, 0.0f, 1.0f));
 	gui.add(&groupRayTracing);

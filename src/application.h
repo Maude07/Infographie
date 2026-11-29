@@ -223,6 +223,7 @@ private:
 	ofParameter<bool> rayTracingShadows;
 	ofParameter<bool> rayTracingFloor;
 	ofParameter<bool> rayTracingReflections;
+	ofParameter<bool> rayTracingRefractions;
 	ofParameter<int> rayTracingBounces;
 	ofParameter<float> rayTracingObjectReflectivity;
 	ofParameter<float> rayTracingFloorReflectivity;
