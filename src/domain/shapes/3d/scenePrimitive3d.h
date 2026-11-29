@@ -14,12 +14,11 @@ public:
 
     ofRectangle getScreenBounds() const override;
     glm::mat4 localTransform() const;
+    virtual const ofMesh & mesh() const = 0;
 
 protected:
     static constexpr float half = 0.5f;
     static constexpr int segments = 32;
-
-    virtual const ofMesh & mesh() const = 0;
 
     const ofTexture * texture() const;
 

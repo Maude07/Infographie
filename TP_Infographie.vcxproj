@@ -271,6 +271,7 @@
     <ClCompile Include="src\presentation\celShading.cpp" />
     <ClCompile Include="src\presentation\reliefMapping.cpp" />
     <ClCompile Include="src\presentation\depthOfField.cpp" />
+    <ClCompile Include="src\presentation\deferredRenderer.cpp" />
     <ClCompile Include="src\presentation\spriteSheetGenerator.cpp" />
     <ClCompile Include="src\presentation\transformTool.cpp" />
     <ClCompile Include="src\presentation\ui\modelListPanel.cpp" />
@@ -353,6 +354,7 @@
     <ClInclude Include="src\presentation\celShading.h" />
     <ClInclude Include="src\presentation\reliefMapping.h" />
     <ClInclude Include="src\presentation\depthOfField.h" />
+    <ClInclude Include="src\presentation\deferredRenderer.h" />
     <ClInclude Include="src\presentation\spriteSheetGenerator.h" />
     <ClInclude Include="src\presentation\transformTool.h" />
     <ClInclude Include="src\presentation\ui\modelListPanel.h" />
