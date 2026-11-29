@@ -109,6 +109,9 @@
     <ClCompile Include="src\presentation\depthOfField.cpp">
       <Filter>src\presentation</Filter>
     </ClCompile>
+    <ClCompile Include="src\presentation\deferredRenderer.cpp">
+      <Filter>src\presentation</Filter>
+    </ClCompile>
     <ClCompile Include="src\presentation\spriteSheetGenerator.cpp">
       <Filter>src\presentation</Filter>
     </ClCompile>
@@ -433,6 +436,9 @@
       <Filter>src\presentation</Filter>
     </ClInclude>
     <ClInclude Include="src\presentation\depthOfField.h">
+      <Filter>src\presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\presentation\deferredRenderer.h">
       <Filter>src\presentation</Filter>
     </ClInclude>
     <ClInclude Include="src\presentation\spriteSheetGenerator.h">

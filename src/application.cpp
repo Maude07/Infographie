@@ -136,6 +136,7 @@ void Application::setup() {
 	setupTheme();
 	ofDisableArbTex();
 	depthOfField.setup();
+	deferredRenderer.setup();
 	rayTracer.setup();
 	sdfRenderer.setup();
 	renderer.setup();
@@ -157,6 +158,7 @@ void Application::setup() {
 	setupSurfaceGui();
 	setupSkyboxGui();
 	setupDepthOfFieldGui();
+	setupDeferredGui();
 	setupRayTracingGui();
 	setupSdfGui();
 
@@ -607,8 +609,9 @@ void Application::draw() {
 	skyboxView.enabled = skyboxEnabled;
 	skyboxView.activeIndex = static_cast<int>(skyboxIndex);
 
-	renderer.draw(scene, activeCamera(), skyboxView);
-	if (depthOfFieldEnabled) {
+	if (deferredEnabled) {
+		deferredRenderer.draw(scene, activeCamera(), skyboxView, renderer.getSkyboxCatalog());
+	} else if (depthOfFieldEnabled) {
 		depthOfField.begin();
 		renderer.draw(scene, activeCamera(), skyboxView);
 		depthOfField.end();
@@ -2071,6 +2074,12 @@ void Application::syncSkyboxFileLabel() {
 	}
 	const int index = ofClamp(skyboxIndex, 0, static_cast<int>(catalog.size()) - 1);
 	skyboxFileLabel = catalog.label(index);
+}
+
+void Application::setupDeferredGui() {
+	groupDeferred.setup("rendu en differe");
+	groupDeferred.add(deferredEnabled.set("activer", false));
+	gui.add(&groupDeferred);
 }
 
 void Application::setupDepthOfFieldGui() {

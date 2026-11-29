@@ -19,6 +19,7 @@ public:
 	void draw(const Scene & scene, SceneCamera & camera, const SkyboxViewOptions & skybox = {}) const;
 
 	const SkyboxCatalog & getSkyboxCatalog() const { return skyboxCatalog; }
+	SkyboxCatalog & getSkyboxCatalog() { return skyboxCatalog; }
 
 private:
 	mutable SkyboxCatalog skyboxCatalog;
