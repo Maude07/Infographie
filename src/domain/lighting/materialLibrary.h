@@ -35,6 +35,8 @@ namespace materialLibrary {
 			{ "or brosse (pbr)", { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.78f, 0.34f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 1.0f, 0.35f },
 			{ "cuivre mat (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.97f, 0.74f, 0.62f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 1.0f, 0.7f },
 			{ "ceramique (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.9f, 0.9f, 0.88f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 0.15f }
+			{ "verre", { 0.04f, 0.05f, 0.06f }, { 0.85f, 0.92f, 0.95f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 96.0f },
+			{ "eau", { 0.05f, 0.12f, 0.16f }, { 0.55f, 0.82f, 0.95f }, { 0.85f, 0.95f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 80.0f }
 		};
 		return list;
 	}
@@ -54,6 +56,21 @@ namespace materialLibrary {
 
 	inline bool isCustom(int index) {
 		return enabled() && index > defaultIndex && index < count();
+	}
+
+	// Index of refraction for ray-traced refraction; 0 = opaque in the ray tracer.
+	inline float refractiveIndex(int index) {
+		if (!isCustom(index)) {
+			return 0.0f;
+		}
+		const std::string & name = get(index).name;
+		if (name == "verre") {
+			return 1.5f;
+		}
+		if (name == "eau") {
+			return 1.33f;
+		}
+		return 0.0f;
 	}
 
 	inline void apply(ofMaterial & material, const MaterialPreset & preset) {
