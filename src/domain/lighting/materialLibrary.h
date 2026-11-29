@@ -11,6 +11,9 @@ struct MaterialPreset {
 	ofFloatColor specular;
 	ofFloatColor emissive;
 	float shininess;
+	bool pbr = false;
+	float metallic = 0.0f;
+	float roughness = 0.5f;
 };
 
 namespace materialLibrary {
@@ -28,6 +31,10 @@ namespace materialLibrary {
 			{ "caoutchouc noir", { 0.03f, 0.03f, 0.03f }, { 0.06f, 0.06f, 0.06f }, { 0.12f, 0.12f, 0.12f }, { 0.0f, 0.0f, 0.0f }, 6.0f },
 			{ "plastique blanc", { 0.45f, 0.45f, 0.45f }, { 0.92f, 0.92f, 0.92f }, { 0.45f, 0.45f, 0.45f }, { 0.12f, 0.12f, 0.12f }, 40.0f },
 			{ "neon", { 0.0f, 0.0f, 0.0f }, { 0.1f, 0.1f, 0.1f }, { 0.2f, 0.2f, 0.2f }, { 0.1f, 0.9f, 1.0f }, 8.0f },
+			{ "chrome (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.95f, 0.95f, 0.95f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 1.0f, 0.05f },
+			{ "or brosse (pbr)", { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.78f, 0.34f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 1.0f, 0.35f },
+			{ "cuivre mat (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.97f, 0.74f, 0.62f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 1.0f, 0.7f },
+			{ "ceramique (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.9f, 0.9f, 0.88f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 0.15f }
 			{ "verre", { 0.04f, 0.05f, 0.06f }, { 0.85f, 0.92f, 0.95f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 96.0f },
 			{ "eau", { 0.05f, 0.12f, 0.16f }, { 0.55f, 0.82f, 0.95f }, { 0.85f, 0.95f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 80.0f }
 		};
@@ -67,10 +74,17 @@ namespace materialLibrary {
 	}
 
 	inline void apply(ofMaterial & material, const MaterialPreset & preset) {
-		material.setAmbientColor(preset.ambient);
 		material.setDiffuseColor(preset.diffuse);
-		material.setSpecularColor(preset.specular);
 		material.setEmissiveColor(preset.emissive);
-		material.setShininess(preset.shininess);
+		if (preset.pbr) {
+			material.setMetallic(preset.metallic);
+			material.setRoughness(preset.roughness);
+			material.setReflectance(0.5f);
+		} else {
+			material.setAmbientColor(preset.ambient);
+			material.setSpecularColor(preset.specular);
+			material.setShininess(preset.shininess);
+		}
+		material.setPBR(preset.pbr);
 	}
 }

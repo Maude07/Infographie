@@ -8,6 +8,20 @@ constexpr int kMaxFaceResolution = 2048;
 constexpr int kDefaultFaceResolution = 512;
 
 constexpr const char * kSkyboxExtensions[] = { "png", "jpg", "jpeg", "hdr", "exr" };
+constexpr const char * kBackgroundExtensions[] = { "jpg", "jpeg", "png" };
+constexpr const char * kBackgroundFolder = "fonds";
+
+std::string environmentKey(const std::string & fileName) {
+	std::string stem = ofToLower(ofFilePath::removeExt(fileName));
+	const size_t underscore = stem.find_last_of('_');
+	if (underscore != std::string::npos && underscore + 2 <= stem.size() && stem.back() == 'k') {
+		const std::string digits = stem.substr(underscore + 1, stem.size() - underscore - 2);
+		if (!digits.empty() && std::all_of(digits.begin(), digits.end(), ::isdigit)) {
+			stem.erase(underscore);
+		}
+	}
+	return stem;
+}
 
 int faceResolutionForImage(const std::string & dataPath, int requestedResolution) {
 	if (requestedResolution > 0) {
@@ -61,6 +75,9 @@ void SkyboxCatalog::loadFromFolder(const std::string & folder, int faceResolutio
 		descriptor.dataPath = folder + "/" + fileName;
 		descriptor.label = fileName;
 		loadEntry(descriptor, faceResolution);
+		if (!entries.empty() && entries.back().descriptor.dataPath == descriptor.dataPath) {
+			loadBackground(entries.back(), folder, faceResolution);
+		}
 	}
 
 	if (entries.empty()) {
@@ -83,6 +100,30 @@ void SkyboxCatalog::loadEntry(const Descriptor & descriptor, int faceResolution)
 	}
 }
 
+void SkyboxCatalog::loadBackground(Entry & entry, const std::string & folder, int faceResolution) {
+	ofDirectory dir(folder + "/" + kBackgroundFolder);
+	if (!dir.exists()) return;
+
+	const std::string key = environmentKey(entry.descriptor.label);
+	for (const char * extension : kBackgroundExtensions) dir.allowExt(extension);
+	dir.listDir();
+
+	for (int i = 0; i < dir.size(); ++i) {
+		const std::string fileName = ofFilePath::getFileName(dir.getPath(i));
+		if (environmentKey(fileName) != key) continue;
+
+		const std::string dataPath = folder + "/" + kBackgroundFolder + "/" + fileName;
+		const int faceRes = faceResolutionForImage(dataPath, faceResolution);
+		if (entry.background.load(dataPath, faceRes, false) && entry.background.hasCubeMap()) {
+			entry.background.setEnabled(false);
+			entry.hasBackground = true;
+		} else {
+			ofLogWarning("SkyboxCatalog: Failed to load background") << dataPath;
+		}
+		return;
+	}
+}
+
 bool SkyboxCatalog::isLoaded(size_t index) const {
 	return index < entries.size() && entries[index].loaded;
 }
@@ -97,8 +138,19 @@ const std::string & SkyboxCatalog::label(size_t index) const {
 	return entries[index].descriptor.label;
 }
 
+void SkyboxCatalog::setActive(int index) {
+	for (int i = 0; i < static_cast<int>(entries.size()); ++i) {
+		entries[i].map.setEnabled(i == index);
+		entries[i].background.setEnabled(false);
+	}
+}
+
 void SkyboxCatalog::draw(size_t index) {
 	if (index >= entries.size() || !entries[index].loaded) {
+		return;
+	}
+	if (entries[index].hasBackground) {
+		entries[index].background.draw();
 		return;
 	}
 	if (!entries[index].map.hasCubeMap()) {
