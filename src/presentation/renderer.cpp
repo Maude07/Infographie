@@ -16,11 +16,14 @@ void Renderer::draw(const Scene & scene, SceneCamera & camera, const SkyboxViewO
 	ofClear(backgroundColor);
 
 	std::function<void()> drawSkybox;
+	int activeIndex = -1;
 	if (skybox.enabled && skyboxCatalog.hasAnyLoaded()) {
 		const int index = ofClamp(
 			skybox.activeIndex, 0, static_cast<int>(skyboxCatalog.size()) - 1);
 		drawSkybox = [this, index]() { skyboxCatalog.draw(index); };
+		activeIndex = index;
 	}
+	skyboxCatalog.setActive(activeIndex);
 
 	scene.draw(&camera, drawSkybox);
 }
