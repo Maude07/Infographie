@@ -21,5 +21,6 @@ private:
     void allocate(int width, int height);
     void drawGeometry(const Scene & scene, SceneCamera & camera);
     void drawLighting(const Scene & scene, const SceneCamera & camera);
+    void copyDepthToWindow();
     void drawForwardRest(const Scene & scene, SceneCamera & camera);
 };

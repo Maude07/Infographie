@@ -82,6 +82,7 @@ void DeferredRenderer::draw(const Scene & scene, SceneCamera & camera, const Sky
 
     drawGeometry(scene, camera);
     drawLighting(scene, camera);
+    copyDepthToWindow();
     drawForwardRest(scene, camera);
 }
 
@@ -173,6 +174,20 @@ void DeferredRenderer::drawLighting(const Scene & scene, const SceneCamera & cam
     ofDrawRectangle(0, 0, gBuffer.getWidth(), gBuffer.getHeight());
     ofPopStyle();
     lightingShader.end();
+}
+
+void DeferredRenderer::copyDepthToWindow() {
+    const int width = static_cast<int>(gBuffer.getWidth());
+    const int height = static_cast<int>(gBuffer.getHeight());
+    if (width <= 0 || height <= 0) return;
+
+    GLint drawFramebuffer = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, gBuffer.getId());
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
+    glBlitFramebuffer(0, 0, width, height, 0, height, width, 0, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
 }
 
 void DeferredRenderer::drawForwardRest(const Scene & scene, SceneCamera & camera) {
