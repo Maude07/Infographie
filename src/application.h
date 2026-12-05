@@ -6,6 +6,7 @@
 #include "presentation/cursorRenderer.h"
 #include "presentation/renderer.h"
 #include "presentation/depthOfField.h"
+#include "presentation/deferredRenderer.h"
 #include "presentation/rayTracer.h"
 #include "presentation/sdfRenderer.h"
 #include "infrastructure/imageExporter.h"
@@ -216,6 +217,10 @@ private:
 	DepthOfField depthOfField;
 	ofxGuiGroup groupDepthOfField;
 	ofParameter<bool> depthOfFieldEnabled;
+
+	DeferredRenderer deferredRenderer;
+	ofxGuiGroup groupDeferred;
+	ofParameter<bool> deferredEnabled;
 
 	RayTracer rayTracer;
 	ofxGuiGroup groupRayTracing;
@@ -436,6 +441,7 @@ private:
 	void syncSkyboxFileLabel();
 	void onSkyboxIndexChanged(int & value);
 	void setupDepthOfFieldGui();
+	void setupDeferredGui();
 	void setupRayTracingGui();
 	void setupSdfGui();
 	void resetCamera();
