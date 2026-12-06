@@ -3,6 +3,8 @@
 #include "ofMain.h"
 #include <string>
 #include <vector>
+#include <memory>
+#include <algorithm>
 
 struct MaterialPreset {
 	std::string name;
@@ -14,6 +16,7 @@ struct MaterialPreset {
 	bool pbr = false;
 	float metallic = 0.0f;
 	float roughness = 0.5f;
+	std::string textureFolder;
 };
 
 namespace materialLibrary {
@@ -36,7 +39,11 @@ namespace materialLibrary {
 			{ "cuivre mat (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.97f, 0.74f, 0.62f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 1.0f, 0.7f },
 			{ "ceramique (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.9f, 0.9f, 0.88f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 0.15f },
 			{ "verre", { 0.04f, 0.05f, 0.06f }, { 0.85f, 0.92f, 0.95f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 96.0f },
-			{ "eau", { 0.05f, 0.12f, 0.16f }, { 0.55f, 0.82f, 0.95f }, { 0.85f, 0.95f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 80.0f }
+			{ "eau", { 0.05f, 0.12f, 0.16f }, { 0.55f, 0.82f, 0.95f }, { 0.85f, 0.95f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 80.0f },
+			{ "asphalte (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.52f, 0.51f, 0.49f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 1.0f, "materials/asphalt_04" },
+			{ "herbe (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.43f, 0.38f, 0.24f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 1.0f, "materials/grass_ground" },
+			{ "planches de chene (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.64f, 0.46f, 0.33f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 1.0f, "materials/oak_wood_planks" },
+			{ "brique rouge (pbr)", { 0.0f, 0.0f, 0.0f }, { 0.56f, 0.40f, 0.32f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, true, 0.0f, 1.0f, "materials/red_brick" }
 		};
 		return list;
 	}
@@ -58,7 +65,6 @@ namespace materialLibrary {
 		return enabled() && index > defaultIndex && index < count();
 	}
 
-	// Index of refraction for ray-traced refraction; 0 = opaque in the ray tracer.
 	inline float refractiveIndex(int index) {
 		if (!isCustom(index)) {
 			return 0.0f;
@@ -86,5 +92,45 @@ namespace materialLibrary {
 			material.setShininess(preset.shininess);
 		}
 		material.setPBR(preset.pbr);
+	}
+
+	constexpr float displacementStrength = 0.001f;
+	constexpr float normalMapMix = 0.6f;
+
+	inline void loadPbrTexture(ofMaterial & material, ofMaterialTextureType type, const std::string & path) {
+		if (!ofFile::doesFileExist(path)) {
+			ofLogWarning("materialLibrary") << "texture manquante : " << path;
+			return;
+		}
+		if (!material.loadTexture(type, path, true, false)) return;
+		std::shared_ptr<ofTexture> texture = material.getLoadedTexture(type);
+		if (!texture) return;
+		texture->generateMipmap();
+		texture->setTextureMinMagFilter(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR);
+		texture->setTextureWrap(GL_REPEAT, GL_REPEAT);
+	}
+
+	inline ofMaterial & material(int index) {
+		static std::vector<std::unique_ptr<ofMaterial>> cache;
+		const int i = std::clamp(index, 0, count() - 1);
+		if (cache.size() < presets().size()) cache.resize(presets().size());
+
+		if (!cache[i]) {
+			cache[i] = std::make_unique<ofMaterial>();
+			ofMaterial & m = *cache[i];
+			const MaterialPreset & preset = get(i);
+			apply(m, preset);
+
+			if (!preset.textureFolder.empty()) {
+				const std::string & folder = preset.textureFolder;
+				loadPbrTexture(m, OF_MATERIAL_TEXTURE_DIFFUSE, folder + "/diff.jpg");
+				loadPbrTexture(m, OF_MATERIAL_TEXTURE_NORMAL, folder + "/nor_gl.png");
+				loadPbrTexture(m, OF_MATERIAL_TEXTURE_ROUGHNESS, folder + "/rough.jpg");
+				loadPbrTexture(m, OF_MATERIAL_TEXTURE_DISPLACEMENT, folder + "/disp.png");
+				m.setDisplacementStrength(displacementStrength);
+				m.setNormalGeomToNormalMapMix(normalMapMix);
+			}
+		}
+		return *cache[i];
 	}
 }

@@ -40,14 +40,13 @@ void ScenePrimitive3d::draw() const {
 
     const bool customMaterial = materialLibrary::isCustom(materialIndex);
 
-    static ofMaterial material;
-    if (customMaterial) {
-        materialLibrary::apply(material, materialLibrary::get(materialIndex));
-    } else {
-        materialLibrary::apply(material, materialLibrary::get(materialLibrary::defaultIndex));
-        material.setDiffuseColor(color);
-        material.setAmbientColor(color * 0.3f);
+    static ofMaterial colorMaterial;
+    if (!customMaterial) {
+        materialLibrary::apply(colorMaterial, materialLibrary::get(materialLibrary::defaultIndex));
+        colorMaterial.setDiffuseColor(color);
+        colorMaterial.setAmbientColor(color * 0.3f);
     }
+    ofMaterial & material = customMaterial ? materialLibrary::material(materialIndex) : colorMaterial;
 
     ofPushStyle();
     if (customMaterial) {

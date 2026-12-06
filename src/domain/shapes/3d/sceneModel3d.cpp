@@ -296,16 +296,15 @@ void SceneModel3d::draw() const {
 
 	const bool customMaterial = materialLibrary::isCustom(materialIndex);
 
-	static ofMaterial material;
-	if (customMaterial) {
-		materialLibrary::apply(material, materialLibrary::get(materialIndex));
-	} else {
-		material.setDiffuseColor(diffuse);
-		material.setAmbientColor(diffuse * 0.25f);
-		material.setSpecularColor(specular);
-		material.setEmissiveColor(ofFloatColor(0.0f));
-		material.setShininess(shininess);
+	static ofMaterial variantMaterial;
+	if (!customMaterial) {
+		variantMaterial.setDiffuseColor(diffuse);
+		variantMaterial.setAmbientColor(diffuse * 0.25f);
+		variantMaterial.setSpecularColor(specular);
+		variantMaterial.setEmissiveColor(ofFloatColor(0.0f));
+		variantMaterial.setShininess(shininess);
 	}
+	ofMaterial & material = customMaterial ? materialLibrary::material(materialIndex) : variantMaterial;
 
 
 	ofColor reliefDiffuse = diffuse;
