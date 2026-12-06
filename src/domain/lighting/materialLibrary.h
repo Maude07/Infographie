@@ -94,7 +94,7 @@ namespace materialLibrary {
 		material.setPBR(preset.pbr);
 	}
 
-	constexpr float displacementStrength = 0.03f;
+	constexpr float displacementStrength = 0.001f;
 	constexpr float normalMapMix = 0.6f;
 
 	inline void loadPbrTexture(ofMaterial & material, ofMaterialTextureType type, const std::string & path) {
